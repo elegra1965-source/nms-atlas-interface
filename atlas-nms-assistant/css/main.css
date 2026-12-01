@@ -881,7 +881,7 @@ html.log-reading #nmsCalmBtn, html.log-reading #nms-top-btn { display: none !imp
 #send-btn:hover .inico, #send-btn:focus-visible .inico { filter: drop-shadow(0 0 7px rgba(0, 229, 204, 0.8)); }
 
 /* crystal refresh (installed app): picture replaces the ⟳ glyph */
-#nmsRefresh { font-size: 0 !important; color: transparent !important; border: 0 !important; background: url('/assets/crystal/ci-refresh.webp?v=20261112') center / contain no-repeat !important; width: 22px; height: 22px; min-width: 40px !important; min-height: 40px !important; background-origin: content-box !important; padding: 9px !important; box-sizing: border-box; }
+#nmsRefresh { font-size: 0 !important; color: transparent !important; border: 0 !important; background: url('/assets/crystal/ci-refresh.webp?v=20261201') center / contain no-repeat !important; width: 22px; height: 22px; min-width: 40px !important; min-height: 40px !important; background-origin: content-box !important; padding: 9px !important; box-sizing: border-box; }
 #nmsRefresh:hover { box-shadow: none; filter: drop-shadow(0 0 6px rgba(0, 229, 204, 0.8)); }
 
 #nmsRefresh img{display:none}
