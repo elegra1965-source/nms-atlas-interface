@@ -691,7 +691,7 @@
   function archiveNote() {
     if (!notEnglish() || archiveNoteShown) return;
     archiveNoteShown = true;
-    addTranscript('t-atlas', T('Archive answers come from the English NMS Wiki, so they are in English. With your own Anthropic key (⚙), the Atlas talks in your language.'));
+    addTranscript('t-atlas', T('Archive answers come from the English NMS Wiki, so they are in English. With your own Anthropic key, the Atlas talks in your language.'));
   }
   window.addEventListener('atlas-no-voice', () => {
     addTranscript('t-atlas', T('This device has no voice for your language yet, so the Atlas speaks English for now. You can add one in your phone or computer\'s text-to-speech settings.'));

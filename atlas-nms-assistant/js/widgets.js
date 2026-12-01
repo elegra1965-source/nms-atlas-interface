@@ -332,7 +332,7 @@ const Widgets = (() => {
       '</div>' +
       '<div class="planet-rows">' +
       '<div class="stat-row"><span class="p-key">BIOME:</span><span class="stat-val">' + esc(w.biome.toUpperCase()) + '</span></div>' +
-      '<div class="stat-row"><span class="p-key">WEATHER:</span><span class="stat-val' + (w.extreme ? '" style="color:var(--nms-orange)' : '') + '">' + (w.extreme ? '⚠ ' : '') + esc(w.weather.toUpperCase()) + '</span></div>' +
+      '<div class="stat-row"><span class="p-key">WEATHER:</span><span class="stat-val' + (w.extreme ? '" style="color:var(--nms-orange)' : '') + '">' + (w.extreme ? '<img src="assets/crystal/ci-alert.webp" alt="Warning" width="14" height="14" style="vertical-align:-2px;margin-right:4px;filter:saturate(.8) brightness(.88)">' : '') + esc(w.weather.toUpperCase()) + '</span></div>' +
       '<div class="stat-row"><span class="p-key">FLORA:</span><span class="stat-val">' + esc(w.flora.toUpperCase()) + '</span></div>' +
       '<div class="stat-row"><span class="p-key">FAUNA:</span><span class="stat-val">' + esc(w.fauna.toUpperCase()) + '</span></div>' +
       '</div>' +
@@ -438,7 +438,7 @@ const Widgets = (() => {
       '</div>' +
       '<div class="planet-rows">' +
       '<div class="stat-row"><span class="p-key">BIOME:</span><span class="stat-val">' + esc(up(B.desc || B.biome || w.biome)) + '</span></div>' +
-      '<div class="stat-row"><span class="p-key">WEATHER:</span><span class="stat-val' + (B.extreme ? '" style="color:var(--nms-orange)' : '') + '">' + (B.extreme ? '⚠ ' : '') + esc(up(B.weather || w.weather)) + '</span></div>' +
+      '<div class="stat-row"><span class="p-key">WEATHER:</span><span class="stat-val' + (B.extreme ? '" style="color:var(--nms-orange)' : '') + '">' + (B.extreme ? '<img src="assets/crystal/ci-alert.webp" alt="Warning" width="14" height="14" style="vertical-align:-2px;margin-right:4px;filter:saturate(.8) brightness(.88)">' : '') + esc(up(B.weather || w.weather)) + '</span></div>' +
       (B.sentinels ? '<div class="stat-row"><span class="p-key">SENTINELS:</span><span class="stat-val">' + esc(up(B.sentinels)) + '</span></div>' : '') +
       '<div class="stat-row"><span class="p-key">FLORA:</span><span class="stat-val">' + esc(up(B.floraW || w.flora)) + '</span></div>' +
       '<div class="stat-row"><span class="p-key">FAUNA:</span><span class="stat-val">' + esc(up(B.faunaW || w.fauna)) + '</span></div>' +
