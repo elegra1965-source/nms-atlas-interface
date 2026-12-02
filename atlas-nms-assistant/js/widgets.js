@@ -347,6 +347,7 @@ const Widgets = (() => {
     // links shouldn't trigger a rescan
     document.querySelectorAll('#planet-scan a').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
     window.ATLAS_SCAN = w; // current real world, available to the rest of the interface
+    addScanPets(w.glyph, w.gIndex);
   }
 
   /* ---------- 2026-10-27: NMS ALMANAC FIRST, VOYAGER'S HAVEN AS BACKUP ----------
@@ -457,7 +458,22 @@ const Widgets = (() => {
     window.ATLAS_SCAN = Object.assign({}, w, { sys: S.name || w.sys, name: B.name || w.name, biome: B.desc || w.biome,
       weather: B.weather || w.weather, sentinels: B.sentinels || null, flora: B.floraW || w.flora, fauna: B.faunaW || w.fauna,
       race: S.race || w.race, econ: S.economyType || w.econ, conflict: S.conflict || w.conflict, glyph: portal, source: 'NMS Almanac' });
+    addScanPets(portal, w.gIndex);
     return B;
+  }
+  // rare pets listed for this system (Xenodex list, js/pets.js): one extra row under FAUNA, tap to see them
+  function addScanPets(hex, gal) {
+    if (typeof NMSPets === 'undefined' || !hex) return;
+    NMSPets.load().then(() => {
+      const it = NMSPets.forSystem(hex, gal), P = document.getElementById('planet-scan');
+      const rows = P && P.querySelector('.planet-rows');
+      if (!it.length || !rows || rows.querySelector('.scan-pets')) return;
+      const r = document.createElement('div');
+      r.className = 'stat-row scan-pets';
+      r.innerHTML = '<span class="p-key">RARE PETS:</span><span class="stat-val"><button type="button" class="scan-pets-btn">' + it.length + ' · XENODEX</button></span>';
+      r.querySelector('button').addEventListener('click', e => { e.stopPropagation(); if (window.NMSPetsOpen) window.NMSPetsOpen(it); });
+      rows.appendChild(r);
+    });
   }
   function addHavenPhoto(u, by) {
     const P = document.getElementById('planet-scan');

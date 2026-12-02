@@ -88,5 +88,12 @@ const NMSPets = (function () {
     draw(3);
   }
 
-  return { load, answer, show, ready: () => !!D };
+  // pets on any planet of a system: same address apart from the first (planet) digit, same galaxy
+  function forSystem(hex, gal) {
+    if (!D || !hex || hex.length !== 12) return [];
+    const k = hex.slice(1).toUpperCase();
+    return D.p.filter(p => p[4].slice(1).toUpperCase() === k && Number(p[3]) === Number(gal));
+  }
+
+  return { load, answer, show, forSystem, ready: () => !!D };
 })();

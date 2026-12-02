@@ -767,6 +767,8 @@
     m.classList.remove('hidden'); bleep(740);
   }
 
+  window.NMSPetsOpen = items => openPets({ items });
+
   /* ---------- v4.4 expedition guide modal ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
   async function openGuide(phase) {
@@ -793,6 +795,7 @@
   async function ask(userText) {
     if (busy || !userText.trim()) return;
     if (typeof NMSPets !== 'undefined') {
+      await NMSPets.load(); // make sure the pet list is in before we look (first question can beat the preload)
       const pa = NMSPets.answer(userText);
       if (pa) { runDemo(userText, pa.text, { native: true }); openPets(pa); return; }
     }

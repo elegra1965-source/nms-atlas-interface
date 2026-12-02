@@ -576,3 +576,5 @@ button.exp-alert-link{cursor:pointer}
 .pet-b,.pet-more{border:1px solid var(--nms-teal);color:var(--nms-white);background:rgba(0,229,204,.08);padding:6px 10px;font:inherit;font-size:.72rem;letter-spacing:.08em;text-decoration:none;cursor:pointer}
 .pet-more{display:block;width:100%;margin:6px 0 10px}
 .pet-b:hover,.pet-more:hover{box-shadow:0 0 10px var(--nms-teal)}
+
+.scan-pets-btn{border:1px solid var(--nms-teal);color:var(--nms-white);background:rgba(0,229,204,.08);padding:2px 8px;font:inherit;font-size:.78rem;letter-spacing:.08em;cursor:pointer}.scan-pets-btn:hover{box-shadow:0 0 10px var(--nms-teal)}
