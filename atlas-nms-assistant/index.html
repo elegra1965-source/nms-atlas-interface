@@ -117,7 +117,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/main.css?v=20261121">
 <link rel="stylesheet" href="css/orb.css?v=20261110">
-<link rel="stylesheet" href="css/panels.css?v=20261120b">
+<link rel="stylesheet" href="css/panels.css?v=20261202">
 <link rel="stylesheet" href="css/mobile.css?v=20261120">
 </head>
 <body>
@@ -282,6 +282,15 @@
     </div>
     <input type="file" id="memory-file" accept=".txt,text/plain" hidden>
     <p class="key-note">Stored only in this browser. With an API key, your memories go to Anthropic with your own chats so the Atlas can use them, and a tiny extra request (a fraction of a penny) checks new messages for things worth remembering.</p>
+  </div>
+</div>
+
+<!-- ====== 2026-12 RARE PETS (Xenodex data, js/pets.js) ====== -->
+<div id="pets-modal" class="modal hidden">
+  <div class="modal-box welcome-box guide-box">
+    <button id="pets-close" class="modal-x" aria-label="Close rare pets">✕</button>
+    <h2 id="pets-title">RARE PETS</h2>
+    <div id="pets-body" class="guide-body"></div>
   </div>
 </div>
 
@@ -551,7 +560,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.classLis
 <script src="js/api.js?v=20261104"></script>
 <script src="js/voice.js"></script>
 <script src="js/codex.js"></script>
-<script src="js/atlas.js?v=20261112"></script>
+<script src="js/pets.js?v=20261202"></script>
+<script src="js/atlas.js?v=20261202"></script>
 <script src="js/orbwrap.js"></script>
 <script src="js/pulse.js"></script>
 <script src="js/heartbeat.js"></script>

@@ -564,3 +564,15 @@
 /* 2026-10-23: the alerts link is now an on/off button (nms-push.js) */
 .exp-alert-link.on{border-color:rgba(0,255,136,.5);background:rgba(0,255,136,.06);color:#00ff88}
 button.exp-alert-link{cursor:pointer}
+
+/* 2026-12 rare pets modal (cards like the guide phases) */
+.pet-card{border:1px solid rgba(0,229,204,.3);background:rgba(0,229,204,.03);padding:9px 10px;margin-bottom:8px;text-align:left}
+.pet-nm{color:var(--nms-gold,#f0b84a);font-weight:700;overflow-wrap:anywhere}
+.pet-sub{font-size:.75rem;opacity:.8}
+.pet-gl{display:flex;gap:2px;margin:7px 0 3px}
+.pet-gl img{flex:1 1 0;min-width:0;max-width:26px;aspect-ratio:1;height:auto}
+.pet-hex{font-size:.78rem;letter-spacing:.1em;opacity:.85}
+.pet-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pet-b,.pet-more{border:1px solid var(--nms-teal);color:var(--nms-white);background:rgba(0,229,204,.08);padding:6px 10px;font:inherit;font-size:.72rem;letter-spacing:.08em;text-decoration:none;cursor:pointer}
+.pet-more{display:block;width:100%;margin:6px 0 10px}
+.pet-b:hover,.pet-more:hover{box-shadow:0 0 10px var(--nms-teal)}

@@ -697,7 +697,7 @@
     addTranscript('t-atlas', T('This device has no voice for your language yet, so the Atlas speaks English for now. You can add one in your phone or computer\'s text-to-speech settings.'));
   });
 
-  function runDemo(userText, preset) {
+  function runDemo(userText, preset, opts) {
     busy = true;
     const myTurn = turnId;
     newTurnTranscript();
@@ -707,8 +707,9 @@
     HUD.setState('thinking');
     setTimeout(() => {
       if (myTurn !== turnId) return; // interrupted while "thinking"
-      const reply = preset || demoReply(userText);
-      archiveNote();
+      let reply = preset || demoReply(userText);
+      if (opts && opts.native) { try { localStorage.setItem('atlas_pets_told', '1'); } catch (e) {} } else reply += petTip();
+      if (!(opts && opts.native)) archiveNote();
       addHistory('atlas', reply);
       API.remember(userText, reply); // demo chats survive reloads too
       // the glyph + English decode is the reveal; the full text goes to the log.
@@ -721,7 +722,7 @@
         if (!spoke) addTranscript('t-atlas', reply);
       };
       Voice.speak(reply, {
-        english: notEnglish(),
+        english: (opts && opts.native) ? false : notEnglish(),
         onStart: () => { spoke = true; HUD.setState('speaking'); startDecode(reply); },
         onProgress: f => { if (myTurn === turnId) decodeProgress(0, f); },
         onEnd: () => { showReply(); if (myTurn !== turnId) return; settleIdle(); busy = false; endDecode(reply); maybeAutoListen(); }
@@ -758,6 +759,14 @@
     return true;
   }
 
+  /* ---------- 2026-12 rare pets (Xenodex data, js/pets.js) ---------- */
+  function openPets(pa) {
+    const m = $('pets-modal');
+    if (!m || !pa.items.length) return;
+    NMSPets.show(pa.items, $('pets-body'));
+    m.classList.remove('hidden'); bleep(740);
+  }
+
   /* ---------- v4.4 expedition guide modal ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
   async function openGuide(phase) {
@@ -783,6 +792,10 @@
 
   async function ask(userText) {
     if (busy || !userText.trim()) return;
+    if (typeof NMSPets !== 'undefined') {
+      const pa = NMSPets.answer(userText);
+      if (pa) { runDemo(userText, pa.text, { native: true }); openPets(pa); return; }
+    }
     if (!API.hasKey()) { const pri = demoReply(userText, 'pri'); if (pri) { runDemo(userText, pri); return; } }
     if (await askCodex(userText)) return;
     if (!API.hasKey()) { await runArchive(userText); return; }
@@ -1153,6 +1166,12 @@
       bleep(660); const ti = $('text-input'); ti.value = 'How do I make '; ti.focus();
       try { ti.setSelectionRange(ti.value.length, ti.value.length); } catch (e) {}
     });
+    if ($('pets-close')) {
+      const closePets = () => $('pets-modal').classList.add('hidden');
+      $('pets-close').addEventListener('click', closePets);
+      $('pets-modal').addEventListener('click', e => { if (e.target === $('pets-modal')) closePets(); });
+    }
+    if (typeof NMSPets !== 'undefined') setTimeout(() => NMSPets.load(), 1500);
     if ($('guide-close')) {
       const closeGuide = () => $('guide-modal').classList.add('hidden');
       $('guide-close').addEventListener('click', closeGuide);
@@ -1310,11 +1329,17 @@
   function titleCase(s) {
     return String(s || '').toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase());
   }
+  // one-time hint that rare pet search exists (told once per browser, in the welcome-back line or the first free answer)
+  function petTip() {
+    try { if (localStorage.getItem('atlas_pets_told')) return ''; localStorage.setItem('atlas_pets_told', '1'); } catch (e) { return ''; }
+    return ' ' + T('New: ask me for rare pets, and I will show you where to find them.');
+  }
   function returnGreeting() {
     const nm = Memory.name();
     const exp = (typeof Widgets !== 'undefined' && Widgets.expedition) ? titleCase(Widgets.expedition()) : '';
     let msg = T('Welcome back, Traveller{name}.', { name: nm ? ' ' + nm : '' });
     if (exp) msg += ' ' + T('{exp} is under way.', { exp: exp.replace(/^Expedition (\d+):/, 'Expedition $1 —') });
+    msg += petTip();
     msg += ' ' + T(nextClosingLine());
     return msg;
   }
