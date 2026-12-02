@@ -300,8 +300,16 @@ const Widgets = (() => {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
   async function loadHaven() {
     try { HAVEN = await (await fetch('assets/haven-worlds.json')).json(); } catch (e) { HAVEN = null; }
+    if (typeof NMSPets !== 'undefined') NMSPets.load();
   }
+  let petOff = false;
   function havenWorld() {
+    // about 1 scan in 6 is a system with listed rare pets (Xenodex list); the first scan of a visit stays the day's world
+    if (!havenFirst && !petOff && typeof NMSPets !== 'undefined' && NMSPets.ready() && Math.random() < 1 / 6) {
+      const pw = NMSPets.randomWorld();
+      if (pw) return { biome: 'Lush', name: '', weather: '', flora: '', fauna: '', by: '', extreme: false, sys: '', galaxy: pw.galaxy,
+                       glyph: pw.hex, race: '', star: '', econ: '', conflict: '', gIndex: pw.gal, pet: true, slot: parseInt(pw.hex.charAt(0), 16) };
+    }
     const all = [];
     Object.keys(HAVEN.P).forEach(b => HAVEN.P[b].forEach(p => all.push([b, p])));
     if (!all.length) return null;
@@ -415,7 +423,7 @@ const Widgets = (() => {
     const S = a.system || {}, bodies = a.bodies;
     const want = String(w.name || '').toLowerCase();
     const match = bodies.find(b => String(b.name || '').toLowerCase() === want || String(b.gameName || '').toLowerCase() === want);
-    const B = (first && match) || pick(bodies);
+    const B = w.pet ? (bodies.find(b => b.p === w.slot) || bodies[0]) : ((first && match) || pick(bodies));
     const starKey = Object.keys(H_STAR).find(k => String(S.star || '').toLowerCase().includes(k.toLowerCase()));
     const colour = H_STAR[starKey] || H_STAR[w.star] || '#f0c040';
     const portal = B.portal || w.glyph;
@@ -451,7 +459,8 @@ const Widgets = (() => {
       '</div>' +
       '<a class="haven-map" href="' + mapUrl + '" target="_blank" rel="noopener">◈ SHOW ON GALACTIC MAP</a>' +
       '<div class="haven-credit"><span>DATA:</span> <a href="' + almUrl + '" target="_blank" rel="noopener">NMS ALMANAC</a><br>' +
-      'CHARTED BY ' + esc(up(w.by)) + ' · VIA <a href="https://havenmap.online" target="_blank" rel="noopener">VOYAGER\'S HAVEN</a></div>';
+      (w.pet ? '<span>PET DATA:</span> <a href="https://xenodexnomanssky.fun" target="_blank" rel="noopener">XENODEX</a>' + (S.discoverer ? ' · DISCOVERED BY ' + esc(up(S.discoverer)) : '') :
+        'CHARTED BY ' + esc(up(w.by)) + ' · VIA <a href="https://havenmap.online" target="_blank" rel="noopener">VOYAGER\'S HAVEN</a>') + '</div>';
     const img = P.querySelector('img.alm-disc');
     if (img) img.addEventListener('error', () => { img.parentNode.innerHTML = fallback; });
     P.querySelectorAll('a').forEach(x => x.addEventListener('click', e => e.stopPropagation()));
@@ -495,10 +504,11 @@ const Widgets = (() => {
         clearTimeout(busy);
         els.forEach(e => e && e.classList.remove('scan-busy'));
         if (my !== scanGen) return;
+        if (real.pet && !(a && a.bodies && a.bodies.length)) { petOff = true; scanPlanet(); petOff = false; return; } // no Almanac answer for it: show a normal world instead
         let names = [real.name];
         if (a) { const B = scanAlmanac(real, a, first); names = [B.name, B.gameName, real.name]; }
         else scanHaven(real);
-        havenPhoto(real, names).then(u => { if (my === scanGen) addHavenPhoto(u, real.by); });
+        if (!real.pet) havenPhoto(real, names).then(u => { if (my === scanGen) addHavenPhoto(u, real.by); });
       });
       return;
     }

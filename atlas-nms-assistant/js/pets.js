@@ -95,5 +95,12 @@ const NMSPets = (function () {
     return D.p.filter(p => p[4].slice(1).toUpperCase() === k && Number(p[3]) === Number(gal));
   }
 
-  return { load, answer, show, forSystem, ready: () => !!D };
+  // a random listed system for the System Scan (about 1 scan in 6): one pet at random, its address + galaxy
+  function randomWorld() {
+    if (!D || !D.p.length) return null;
+    const p = D.p[Math.floor(Math.random() * D.p.length)];
+    return { hex: p[4], gal: Number(p[3]), galaxy: D.g[p[3]] || '' };
+  }
+
+  return { load, answer, show, forSystem, randomWorld, ready: () => !!D };
 })();
