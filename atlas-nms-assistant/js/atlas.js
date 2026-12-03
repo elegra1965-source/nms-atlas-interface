@@ -687,10 +687,8 @@
      spoken with an English voice (so they don't sound garbled) and a one-line note says why. */
   const T = (s, v) => (window.NMS_T ? NMS_T(s, v) : s.replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
   const notEnglish = () => !!(window.NMS_LANG && NMS_LANG() !== 'en');
-  let archiveNoteShown = false;
-  function archiveNote() {
-    if (!notEnglish() || archiveNoteShown) return;
-    archiveNoteShown = true;
+  function archiveNote() { // called once per free answer (see showNote in runDemo), so it is seen every time
+    if (!notEnglish()) return;
     addTranscript('t-atlas', T('Archive answers come from the English NMS Wiki, so they are in English. With your own Anthropic key, the Atlas talks in your language.'));
   }
   window.addEventListener('atlas-no-voice', () => {
@@ -709,7 +707,8 @@
       if (myTurn !== turnId) return; // interrupted while "thinking"
       let reply = preset || demoReply(userText);
       if (opts && opts.native) { try { localStorage.setItem('atlas_pets_told', '1'); } catch (e) {} } else reply += petTip();
-      if (!(opts && opts.native)) archiveNote();
+      let noted = false;
+      const showNote = () => { if (noted || (opts && opts.native) || myTurn !== turnId) return; noted = true; archiveNote(); };
       addHistory('atlas', reply);
       API.remember(userText, reply); // demo chats survive reloads too
       // the glyph + English decode is the reveal; the full text goes to the log.
@@ -720,10 +719,11 @@
         transcriptAdded = true;
         bumpLogCount();
         if (!spoke) addTranscript('t-atlas', reply);
+        showNote();
       };
       Voice.speak(reply, {
         english: (opts && opts.native) ? false : notEnglish(),
-        onStart: () => { spoke = true; HUD.setState('speaking'); startDecode(reply); },
+        onStart: () => { spoke = true; HUD.setState('speaking'); startDecode(reply); showNote(); },
         onProgress: f => { if (myTurn === turnId) decodeProgress(0, f); },
         onEnd: () => { showReply(); if (myTurn !== turnId) return; settleIdle(); busy = false; endDecode(reply); maybeAutoListen(); }
       });
