@@ -647,12 +647,15 @@
            (info ? 'Now, ' + expeditionReply().replace(/^E/, 'e') : '');
   }
 
+  let trFlag = false; // true when the last scripted reply came out of a language pack (so it can be spoken in that language)
+  function trs(s) { const o = T(s); trFlag = o !== s; return o; }
   function demoReply(q, phase) {
+    trFlag = false;
     const t = ' ' + q.toLowerCase() + ' ';
     if (phase === 'rest') {
-      for (const e of DEMO_LIB) if (!e.p && e.k.some(k => t.includes(k))) { const v = typeof e.r === 'function' ? e.r() : e.r; if (v) return v; }
+      for (const e of DEMO_LIB) if (!e.p && e.k.some(k => t.includes(k))) { const v = typeof e.r === 'function' ? (trFlag = false, e.r()) : trs(e.r); if (v) return v; }
       demoFallbackIdx = (demoFallbackIdx + 1) % DEMO_FALLBACK.length;
-      return DEMO_FALLBACK[demoFallbackIdx];
+      return trs(DEMO_FALLBACK[demoFallbackIdx]);
     }
     // v4.0: past / specific / next expeditions, from the NMS wiki's list (no API key needed)
     const ex = expeditionQuery(t);
@@ -660,16 +663,18 @@
     // v4.0: demo mode can answer from long-term memory too
     if (/what(?:'s| is) my name|who am i|do you (?:know|remember) me/.test(t)) {
       const nm = Memory.name(), items = Memory.list();
-      if (!nm && !items.length) return 'You have not yet told me your name, Traveller. Say "my name is…" and the Atlas will remember.';
-      return (nm ? `You are ${nm}, Traveller. ` : 'The Atlas remembers you, Traveller. ') +
-             (items.length ? 'I also recall: ' + items.slice(-3).join('. ') + '.' : '');
+      if (!nm && !items.length) return trs('You have not yet told me your name, Traveller. Say "my name is…" and the Atlas will remember.');
+      const enHead = nm ? 'You are ' + nm + ', Traveller.' : 'The Atlas remembers you, Traveller.';
+      const head = nm ? T('You are {name}, Traveller.', { name: nm }) : T('The Atlas remembers you, Traveller.');
+      trFlag = head !== enHead;
+      return head + ' ' + (items.length ? T('I also recall: {items}.', { items: items.slice(-3).join('. ') }) : '');
     }
     for (const e of DEMO_LIB) {
-      if ((phase !== 'pri' || e.p) && e.k.some(k => t.includes(k))) { const v = typeof e.r === 'function' ? e.r() : e.r; if (v) return v; }
+      if ((phase !== 'pri' || e.p) && e.k.some(k => t.includes(k))) { const v = typeof e.r === 'function' ? (trFlag = false, e.r()) : trs(e.r); if (v) return v; }
     }
     if (phase === 'pri') return null;
     demoFallbackIdx = (demoFallbackIdx + 1) % DEMO_FALLBACK.length;
-    return DEMO_FALLBACK[demoFallbackIdx];
+    return trs(DEMO_FALLBACK[demoFallbackIdx]);
   }
 
   /* v4.5 archive: curated priority lines, then the NMS Wiki, then the rest of the lore */
@@ -696,6 +701,7 @@
   });
 
   function runDemo(userText, preset, opts) {
+    const trd0 = trFlag;
     busy = true;
     const myTurn = turnId;
     newTurnTranscript();
@@ -706,9 +712,10 @@
     setTimeout(() => {
       if (myTurn !== turnId) return; // interrupted while "thinking"
       let reply = preset || demoReply(userText);
+      const trd = !!(preset ? trd0 : trFlag) && notEnglish();
       if (opts && opts.native) { try { localStorage.setItem('atlas_pets_told', '1'); } catch (e) {} } else reply += petTip();
       let noted = false;
-      const showNote = () => { if (noted || (opts && opts.native) || myTurn !== turnId) return; noted = true; archiveNote(); };
+      const showNote = () => { if (noted || trd || (opts && opts.native) || myTurn !== turnId) return; noted = true; archiveNote(); };
       addHistory('atlas', reply);
       API.remember(userText, reply); // demo chats survive reloads too
       // the glyph + English decode is the reveal; the full text goes to the log.
@@ -722,7 +729,7 @@
         showNote();
       };
       Voice.speak(reply, {
-        english: (opts && opts.native) ? false : notEnglish(),
+        english: (opts && opts.native) ? false : (notEnglish() && !trd),
         onStart: () => { spoke = true; HUD.setState('speaking'); startDecode(reply); showNote(); },
         onProgress: f => { if (myTurn === turnId) decodeProgress(0, f); },
         onEnd: () => { showReply(); if (myTurn !== turnId) return; settleIdle(); busy = false; endDecode(reply); maybeAutoListen(); }
@@ -794,6 +801,8 @@
 
   async function ask(userText) {
     if (busy || !userText.trim()) return;
+    trFlag = false;
+    try { if (window.nmsEv) window.nmsEv('atlas/question'); } catch (e) {} // anonymous count only, no text
     if (typeof NMSPets !== 'undefined') {
       await NMSPets.load(); // make sure the pet list is in before we look (first question can beat the preload)
       const pa = NMSPets.answer(userText);
