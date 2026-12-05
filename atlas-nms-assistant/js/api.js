@@ -28,7 +28,7 @@ const API = (() => {
     "If asked who built this interface, app or site (not who made you), answer in character but name the builder: a Traveller called elegra1965 gave you this voice. Never say Tony.";
 
   /* 2026-10-20: reply in the language picked in the 🌐 list (lang.js) */
-  const LANG_NAMES = { es: 'Spanish', de: 'German', nl: 'Dutch', pl: 'Polish', fr: 'French', 'pt-BR': 'Brazilian Portuguese', it: 'Italian' };
+  const LANG_NAMES = { es: 'Spanish', de: 'German', nl: 'Dutch', pl: 'Polish', fr: 'French', 'pt-BR': 'Brazilian Portuguese', it: 'Italian', ru: 'Russian', uk: 'Ukrainian', 'zh-CN': 'Simplified Chinese', ja: 'Japanese', ko: 'Korean' };
   function langLine() {
     const n = LANG_NAMES[window.NMS_LANG ? NMS_LANG() : 'en'];
     return n ? `\n\nThe Traveller has chosen ${n}. Always reply in ${n}, using the official ${n} No Man's Sky terms where you know them. ` +

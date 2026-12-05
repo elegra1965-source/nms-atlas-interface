@@ -14,7 +14,7 @@ const Voice = (() => {
   /* 2026-10-20: languages. Speech and the microphone follow the language picked in the
      🌐 list (lang.js). Archive answers come from the English NMS Wiki, so atlas.js asks
      for those to be spoken in English (speak(text, { english: true })). */
-  const LANG_TAGS = { en: 'en-GB', es: 'es-ES', de: 'de-DE', nl: 'nl-NL', pl: 'pl-PL', fr: 'fr-FR', 'pt-BR': 'pt-BR', it: 'it-IT' };
+  const LANG_TAGS = { en: 'en-GB', es: 'es-ES', de: 'de-DE', nl: 'nl-NL', pl: 'pl-PL', fr: 'fr-FR', 'pt-BR': 'pt-BR', it: 'it-IT', ru: 'ru-RU', uk: 'uk-UA', 'zh-CN': 'zh-CN', ja: 'ja-JP', ko: 'ko-KR' };
   function uiLang() { try { return window.NMS_LANG ? NMS_LANG() : 'en'; } catch (e) { return 'en'; } }
   function langTag() { return LANG_TAGS[uiLang()] || 'en-GB'; }
   let speakEnglish = false;

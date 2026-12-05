@@ -116,16 +116,28 @@
 
   function sdLater(fn, ms) { const t = setTimeout(() => { sdTimers.delete(t); fn(); }, ms); sdTimers.add(t); return t; }
 
+  /* 2026-10-31 (ru uk zh ja ko): Chinese/Japanese/Korean have no spaces, so a long run is cut into
+     4-character pieces that reveal one by one (no space added between them); text with no A-Z letters
+     (Cyrillic, CJK) still gets an alien glyph line, made from its letters' codes. */
+  const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/;
+  const fakeGlyph = w => Array.from(w).filter(c => /[\p{L}\p{N}]/u.test(c)).slice(0, 10)
+    .map(c => String.fromCharCode(65 + (c.codePointAt(0) % 26))).join('');
   function sdAddSegment(text) {
-    const words = splitWords(text);
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
     const seg = sdSegs.length;
-    let pos = 0;
     const first = sdWords.length;
-    for (const w of words) {
-      sdWords.push({ w, glyph: w.replace(/[^a-zA-Z0-9]/g, ''), seg, from: pos, to: pos + w.length });
-      pos += w.length + 1;
+    const re = /\S+/g; let m;
+    while ((m = re.exec(t))) {
+      const tok = m[0], parts = [];
+      if (CJK.test(tok) && tok.length > 5) { for (let i = 0; i < tok.length; i += 4) parts.push([tok.slice(i, i + 4), i]); }
+      else parts.push([tok, 0]);
+      parts.forEach(([w, off]) => {
+        let glyph = w.replace(/[^a-zA-Z0-9]/g, '');
+        if (!glyph) glyph = fakeGlyph(w);
+        sdWords.push({ w, glyph, seg, sp: off === 0, from: m.index + off, to: m.index + off + w.length });
+      });
     }
-    sdSegs.push({ first, len: Math.max(1, pos - 1) });
+    sdSegs.push({ first, len: Math.max(1, t.length) });
   }
 
   // speech is `f` (0..1) of the way through segment `seg` → reveal every word it has reached
@@ -157,7 +169,7 @@
       const g = document.createElement('span');
       g.className = 'sd-g sd-now';
       g.textContent = W.glyph;
-      if (gl.childNodes.length) gl.append(' ');
+      if (gl.childNodes.length && W.sp !== false) gl.append(' ');
       gl.append(g);
       sdLater(() => g.classList.remove('sd-now'), 450);
       gl.scrollTop = gl.scrollHeight;
@@ -165,7 +177,7 @@
     sdFit();
     const e = document.createElement('span');
     e.className = 'sd-e sd-pending';
-    if (en.childNodes.length) en.append(' ');
+    if (en.childNodes.length && W.sp !== false) en.append(' ');
     en.append(e);
     sdLater(() => sdDecodeWord(e, W.w), W.glyph ? SD_DECODE_DELAY : 0);
   }
@@ -1401,7 +1413,7 @@
         onEnd: () => { settleIdle(); endDecode(); }
       });
       // no voice available at all: still show the greeting as a silent caption
-      setTimeout(() => { if (!spoke && !Voice.isSpeaking()) { HUD.setState('speaking'); startDecode(msg, { paced: true }); endDecode(); setTimeout(settleIdle, msg.split(/\s+/).length * 480 + 800); } }, 2500);
+      setTimeout(() => { if (!spoke && !Voice.isSpeaking()) { HUD.setState('speaking'); startDecode(msg, { paced: true }); endDecode(); setTimeout(settleIdle, Math.max(msg.split(/\s+/).length, msg.length / 4) * 480 + 800); } }, 2500);
     };
     gate.addEventListener('click', open);
     gate.addEventListener('keydown', open);
