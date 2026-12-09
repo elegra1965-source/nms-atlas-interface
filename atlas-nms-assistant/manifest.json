@@ -1,6 +1,6 @@
 {
   "name": "ATLAS — NMS AI Interface",
-  "short_name": "ATLAS",
+  "short_name": "NMS ATLAS",
   "description": "Speak to the Atlas. A free, voice-driven No Man's Sky companion with a live expedition tracker, faction standings, lore archive, procedural system scanner and an animated Atlas orb interface. Unofficial fan project — No Man's Sky (c) Hello Games.",
   "start_url": "/",
   "scope": "/",
