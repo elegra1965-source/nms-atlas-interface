@@ -67,7 +67,7 @@
   }
   function pairs(list) { // "Carbon,50;Sodium,10" → [{name,qty}]
     return list.split(';').map(function (p) { var a = p.split(','); return { name: plain(a[0]), qty: +a[1] || 1 }; })
-      .filter(function (x) { return x.name; });
+      .filter(function (x) { return x.name && !/^\d+$/.test(x.name); }); // a bare number is how many you get, not an ingredient
   }
   function infobox(wt) {
     var b = /\{\{\s*([\w ]+?) infobox([\s\S]*?)\n\}\}/i.exec(wt); if (!b) return null;
@@ -96,7 +96,7 @@
   }
 
   function item(name) {
-    var key = 'item:' + name.toLowerCase();
+    var key = 'item2:' + name.toLowerCase(); // item2: drops answers cached before the output-count fix
     var c = cacheGet(key, 864e5); if (c !== undefined) return Promise.resolve(c);
     return resolve(name).then(function (title) {
       if (!title) return null;
